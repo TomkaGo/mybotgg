@@ -1,8 +1,9 @@
-import os, logging, asyncio
+import os, logging
 from collections import defaultdict
-from telegram import Update, BotCommand
+from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 import google.generativeai as genai
+import asyncio
 
 logging.basicConfig(format="%(asctime)s | %(levelname)s | %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -132,18 +133,8 @@ async def handle_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("⚠️ Ошибка AI. Попробуй снова через секунду.")
 
 
-async def main():
+def main():
     app = Application.builder().token(TELEGRAM_TOKEN).build()
-    await app.bot.set_my_commands([
-        BotCommand("start",        "Начать"),
-        BotCommand("help",         "Справка"),
-        BotCommand("clear",        "Очистить историю"),
-        BotCommand("mode",         "Сменить режим"),
-        BotCommand("mode_normal",  "Обычный режим"),
-        BotCommand("mode_coder",   "Режим кодера"),
-        BotCommand("mode_tutor",   "Режим репетитора"),
-        BotCommand("mode_creative","Творческий режим"),
-    ])
     for cmd in ["mode_normal", "mode_coder", "mode_tutor", "mode_creative"]:
         app.add_handler(CommandHandler(cmd, cmd_set_mode))
     app.add_handler(CommandHandler("start",   cmd_start))
@@ -152,8 +143,8 @@ async def main():
     app.add_handler(CommandHandler("mode",    cmd_mode))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     logger.info("Bot started!")
-    await app.run_polling(allowed_updates=Update.ALL_TYPES)
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
